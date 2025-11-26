@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chakra Code Geboortedatum Analyse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    h1, h2, h3 {
+      color: #fbbf24;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+    h2 {
+      font-size: 1.3rem;
+      border-bottom: 1px solid #1f2937;
+      padding-bottom: 0.25rem;
+    }
+    h3 {
+      font-size: 1.1rem;
+    }
+    p {
+      margin: 0.25rem 0 0.6rem;
+    }
+    .card {
+      background: #020617;
+      border-radius: 0.75rem;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.55);
+      border: 1px solid #1e293b;
+    }
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+      margin-bottom: 1rem;
+    }
+    label {
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    input[type="date"],
+    input[type="text"],
+    input[type="email"] {
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.4rem;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      min-width: 180px;
+    }
+    input[type="date"]:focus,
+    input[type="text"]:focus,
+    input[type="email"]:focus {
+      outline: 2px solid #fbbf24;
+      outline-offset: 1px;
+      border-color: #fbbf24;
+    }
+    button {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f97316, #facc15);
+      color: #111827;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      box-shadow: 0 10px 25px rgba(250, 204, 21, 0.35);
+      white-space: nowrap;
+    }
+    button.secondary {
+      background: #020617;
+      color: #e5e7eb;
+      border: 1px solid #4b5563;
+      box-shadow: none;
+    }
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 15px rgba(250, 204, 21, 0.25);
+    }
+    .error {
+      color: #fecaca;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+    .tagline {
+      font-size: 0.95rem;
+      color: #9ca3af;
+      margin-bottom: 1rem;
+    }
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0.1rem 0.6rem;
+      font-size: 0.75rem;
+      background: #111827;
+      border: 1px solid #374151;
+      margin-right: 0.25rem;
+      margin-bottom: 0.25rem;
+    }
+    .section {
+      margin-top: 1.25rem;
+      padding-top: 0.5rem;
+    }
+    .small {
+      font-size: 0.82rem;
+      color: #9ca3af;
+    }
+    ul {
+      margin: 0.25rem 0 0.8rem 1.25rem;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 0.2rem;
+    }
+    .muted {
+      color: #9ca3af;
+      font-size: 0.85rem;
+    }
+    .actions-below {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .report-footer {
+      margin-top: 1.25rem;
+      border-top: 1px solid #1f2937;
+      padding-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      text-align: right;
+    }
+    @media (min-width: 768px) {
+      .input-row {
+        justify-content: flex-start;
+      }
+    }
+
+    /* Print-stijl: alleen het rapport printen */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .card {
+        box-shadow: none;
+        border-radius: 0;
+        border: none;
+      }
+      .app > .card:first-child {
+        display: none; /* verberg invoer en knoppen bij print/PDF */
+      }
+      .report-footer {
+        color: #555555;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="card">
+      <h1>Chakra Code Geboortedatum Analyse</h1>
+      <p class="tagline">
+        Vul je geboortedatum in en ontvang direct een <strong>uitgebreid persoonlijk rapport</strong>
+        op basis van het decimale chakra-systeem (1 t/m 9 + 0).
+      </p>
+
+      <div class="input-row">
+        <div>
+          <label for="dob">Geboortedatum</label><br />
+          <input type="date" id="dob" />
+        </div>
+        <div>
+          <label for="name">Naam (optioneel)</label><br />
+          <input type="text" id="name" placeholder="Bijv. Emma, Jan, ..." />
+        </div>
+        <div>
+          <label for="email">E-mailadres (optioneel)</label><br />
+          <input type="email" id="email" placeholder="rapport naar dit adres..." />
+        </div>
+        <div>
+          <button id="analyzeBtn" type="button">
+            🔮 Genereer analyse
+          </button>
+        </div>
+      </div>
+      <div id="error" class="error" style="display:none;"></div>
+      <p class="small">
+        Deze tool werkt volledig in de browser. Er worden geen gegevens opgeslagen of verstuurd. <br/>
+        De e-mailknop opent alleen je eigen e-mailprogramma met een concept bericht.
+      </p>
+    </div>
+
+    <div id="report" class="card section" style="margin-top:1.5rem; display:none;"></div>
+
+    <div id="reportActions" class="actions-below" style="display:none;">
+      <button id="printBtn" type="button" class="secondary">🖨 Printen / Exporteer als PDF</button>
+      <button id="emailBtn" type="button" class="secondary">✉ Stuur samenvatting per e-mail</button>
+    </div>
+  </main>
+
+  <script>
+    // --- Data definities voor interpretatie ---
+
+    const chakraMeta = {
+      1: {
+        naam: "1 – Wortelchakra",
+        kern: "basis, veiligheid, structuur, lichamelijke aanwezigheid",
+        kracht: "je bent nuchter, praktisch en geeft anderen een gevoel van stabiliteit.",
+        groei: "verandering kan spannend zijn; je mag vertrouwen dat nieuwe stappen ook veiligheid kunnen brengen."
+      },
+      2: {
+        naam: "2 – Sacraalchakra",
+        kern: "emoties, verbinding, creativiteit, sensualiteit",
+        kracht: "je voelt veel, hebt oog voor sfeer en verbindt graag van hart tot hart.",
+        groei: "je mag leren om je eigen grenzen te voelen en te bewaken, zodat je niet overprikkeld raakt."
+      },
+      3: {
+        naam: "3 – Zonnevlecht",
+        kern: "wilskracht, richting, identiteit, eigenwaarde",
+        kracht: "je hebt een natuurlijke innerlijke kracht en je kunt richting geven aan je leven.",
+        groei: "zelftwijfel en perfectionisme mogen zachter; je hoeft niet alles perfect te doen om waardig te zijn."
+      },
+      4: {
+        naam: "4 – Hartchakra",
+        kern: "liefde, empathie, zachtheid, menselijkheid",
+        kracht: "je bent loyaal, warm en je hart staat open voor de mensen die je toelaat.",
+        groei: "je mag leren ontvangen in plaats van alleen geven."
+      },
+      5: {
+        naam: "5 – Keelchakra",
+        kern: "communicatie, waarheid, jezelf uitspreken",
+        kracht: "je hebt een sterke innerlijke waarheid en de potentie om helder te spreken.",
+        groei: "je mag jezelf eerder laten horen, ook als het nog niet perfect geformuleerd is."
+      },
+      6: {
+        naam: "6 – Derde Oog",
+        kern: "inzicht, intuïtie, overzicht, innerlijke visie",
+        kracht: "je ziet patronen, begrijpt dingen snel en hebt een sterk innerlijk kompas.",
+        groei: "je mag minder overdenken en meer vertrouwen op je eerste gevoel."
+      },
+      7: {
+        naam: "7 – Kruinchakra",
+        kern: "bewustzijn, zingeving, reflectie, spirituele visie",
+        kracht: "je denkt graag diep na en zoekt naar betekenis achter ervaringen.",
+        groei: "je mag af en toe meer in het lichaam zakken en genieten van het moment."
+      },
+      8: {
+        naam: "8 – Krachtcentrum / Aura",
+        kern: "verantwoordelijkheid, grenzen, leiderschap, draagkracht",
+        kracht: "je hebt een sterke ruggengraat en mensen vertrouwen op jouw stabiliteit.",
+        groei: "je mag minder dragen; niet alles en iedereen is jouw verantwoordelijkheid."
+      },
+      9: {
+        naam: "9 – Bronchakra",
+        kern: "wijsheid, afronding, zielsdiepte, levenslessen",
+        kracht: "je hebt een natuurlijke diepgang en begrijpt de grote lijnen van het leven.",
+        groei: "je mag leren om de pijn van anderen niet volledig in je eigen systeem op te slaan."
+      }
+    };
+
+    const zeroMeta = {
+      kern: "gevoeligheid, open potentieel, innerlijke ruimte",
+      uitleg: "De 0 staat niet voor een chakra, maar voor open ruimte en potentieel. Ze versterkt andere cijfers en wijst op gevoeligheid en ontvankelijkheid voor energie van buitenaf."
+    };
+
+    function digitSum(n) {
+      let s = n;
+      while (s > 9) {
+        s = String(s).split("").map(d => parseInt(d, 10)).reduce((a, b) => a + b, 0);
+      }
+      return s;
+    }
+
+    function formatDateDisplay(isoStr) {
+      const [y, m, d] = isoStr.split("-");
+      return `${d}-${m}-${y}`;
+    }
+
+    function analyzeDate(isoDate, name) {
+      const clean = isoDate.replace(/\D/g, "");
+      const digits = clean.split("").map(d => parseInt(d, 10));
+      if (digits.length < 6) {
+        throw new Error("Ongeldige geboortedatum.");
+      }
+
+      const firstSum = digits.reduce((a, b) => a + b, 0);
+      const baseChakra = digitSum(firstSum);
+
+      const counts = Array(10).fill(0);
+      digits.forEach(d => counts[d]++);
+
+      const firstSumStr = String(firstSum);
+      const boven = firstSumStr.length > 1 ? parseInt(firstSumStr[0], 10) : baseChakra;
+      const onder = firstSumStr.length > 1 ? parseInt(firstSumStr[1], 10) : null;
+
+      return {
+        name,
+        isoDate,
+        dateDisplay: formatDateDisplay(isoDate),
+        digits,
+        firstSum,
+        baseChakra,
+        counts,
+        boven,
+        onder
+      };
+    }
+
+    function describeBaseChakra(base) {
+      const meta = chakraMeta[base];
+      if (!meta) return "";
+      return `
+        <h2>1. Basischakra (kernenergie)</h2>
+        <p><strong>Basischakra:</strong> ${meta.naam}</p>
+        <p><strong>Kernenergie:</strong> ${meta.kern}</p>
+        <p>Dit betekent dat jouw diepste energie zich richt op deze thema&#39;s. Dit kleurt je persoonlijkheid, je keuzes en de manier waarop je in het leven staat.</p>
+      `;
+    }
+
+    function describeFirstSum(firstSum, boven, onder) {
+      let bovenTxt = chakraMeta[boven] ? chakraMeta[boven].kern : "";
+      let onderTxt = onder && chakraMeta[onder] ? chakraMeta[onder].kern : null;
+
+      let html = `
+        <h2>2. Eerste som (dubbele energie)</h2>
+        <p><strong>Eerste som:</strong> ${firstSum}</p>
+        <p><strong>Bovenstroom (${boven}):</strong> ${bovenTxt}</p>
+      `;
+      if (onder !== null) {
+        html += `<p><strong>Onderstroom (${onder}):</strong> ${onderTxt}</p>
+        <p>De bovenstroom laat zien welk thema het meest zichtbaar is in je leven; de onderstroom laat voelen wat er onder de oppervlakte meespeelt. Samen vormen ze een spanningsveld of samenwerking tussen deze twee chakra-kwaliteiten.</p>`;
+      } else {
+        html += `<p>Je eerste som is enkelcijferig; je basischakra en je levenslading vallen hier samen.</p>`;
+      }
+      return html;
+    }
+
+    function describeDistribution(counts) {
+      let pills = "";
+      for (let i = 1; i <= 9; i++) {
+        pills += `<span class="pill">${i}: ${counts[i]}×</span>`;
+      }
+      const zeroPill = `<span class="pill">0: ${counts[0]}×</span>`;
+
+      const sterke = [];
+      const stabiel = [];
+      const ontbreekt = [];
+      for (let i = 1; i <= 9; i++) {
+        if (counts[i] >= 2) sterke.push(i);
+        else if (counts[i] === 1) stabiel.push(i);
+        else ontbreekt.push(i);
+      }
+
+      let html = `
+        <h2>3. Chakra-verdeling (energiekaart)</h2>
+        <p>Zo zijn de cijfers van je geboortedatum verdeeld over de chakra&#39;s:</p>
+        <p>${pills} ${zeroPill}</p>
+      `;
+
+      if (sterke.length) {
+        html += `<p><strong>Sterk aanwezige chakra&#39;s:</strong> ${sterke.join(", ")} – deze energieën zijn duidelijk voelbaar in je persoonlijkheid.</p>`;
+      }
+      if (stabiel.length) {
+        html += `<p><strong>Stabiele chakra&#39;s:</strong> ${stabiel.join(", ")} – deze thema&#39;s zijn aanwezig, zonder extreme nadruk.</p>`;
+      }
+      if (ontbreekt.length) {
+        html += `<p><strong>Ontbrekende chakra&#39;s:</strong> ${ontbreekt.join(", ")} – deze kwaliteiten ontwikkelen zich vooral via levenservaring en relaties.</p>`;
+      }
+      if (counts[0] > 0) {
+        html += `<p><strong>0-energie (${counts[0]}×):</strong> ${zeroMeta.uitleg}</p>`;
+      }
+
+      return html;
+    }
+
+    function describeStrengths(counts, base) {
+      const bullets = [];
+
+      for (let i = 1; i <= 9; i++) {
+        if (counts[i] >= 2) {
+          const meta = chakraMeta[i];
+          bullets.push(`<strong>${meta.naam}:</strong> ${meta.kracht}`);
+        }
+      }
+      if (chakraMeta[base]) {
+        bullets.push(`<strong>Basischakra ${base}:</strong> ${chakraMeta[base].kracht}`);
+      }
+      if (counts[0] >= 2) {
+        bullets.push(`<strong>0-energie:</strong> je hebt een groot innerlijk potentieel en bent gevoelig voor energie en sfeer. Dit maakt je fijngevoelig en intuïtief, mits je goed gegrond blijft.`);
+      } else if (counts[0] === 1) {
+        bullets.push(`<strong>0-energie:</strong> je hebt een open gevoeligheid voor subtiele signalen en energieën, die je kunt inzetten als innerlijke antenne.`);
+      }
+
+      if (!bullets.length) {
+        bullets.push("Je hebt een gelijkmatige verdeling zonder extreem dominante thema's; jouw kracht zit juist in balans en veelzijdigheid.");
+      }
+
+      return `
+        <h2>4. Krachten & talenten</h2>
+        <p>Op basis van je chakra-verdeling vallen de volgende krachtvelden op:</p>
+        <ul>${bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+      `;
+    }
+
+    function describeShadows(counts, base) {
+      const bullets = [];
+
+      for (let i = 1; i <= 9; i++) {
+        if (counts[i] === 0) {
+          const meta = chakraMeta[i];
+          bullets.push(`<strong>${meta.naam}:</strong> ${meta.groei}`);
+        }
+      }
+
+      if (counts[8] >= 2) {
+        bullets.push(`<strong>Veel 8-energie:</strong> je kunt snel te veel verantwoordelijkheid op je nemen. Je schaduw zit in het gevoel dat jij alles moet dragen. Je groei zit in leren loslaten en hulp aannemen.`);
+      }
+      if (counts[4] >= 2) {
+        bullets.push(`<strong>Veel 4-energie:</strong> je geeft veel vanuit je hart, maar kunt jezelf daarbij soms vergeten. Je groei zit in grenzen stellen en leren ontvangen.`);
+      }
+      if (counts[0] >= 3) {
+        bullets.push(`<strong>Veel 0-energie:</strong> je bent zeer gevoelig en open voor indrukken. Je mag extra investeren in gronding, rust en fysieke zelfzorg.`);
+      }
+
+      if (!bullets.length) {
+        bullets.push("Je schaduw ligt niet zozeer in één specifiek chakra, maar in de balans tussen geven en ontvangen, spreken en luisteren, denken en voelen. Kleine bewuste keuzes brengen hier veel.");
+      }
+
+      return `
+        <h2>5. Schaduwkanten & groeipunten</h2>
+        <p>Schaduw is geen fout, maar een uitnodiging tot groei. Bij jou vallen de volgende groeigebieden op:</p>
+        <ul>${bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+      `;
+    }
+
+    function describeEmotionalProfile(counts, base) {
+      const aanwezig2 = counts[2] > 0;
+      const aanwezig4 = counts[4] > 0;
+      const aanwezig5 = counts[5] > 0;
+      const veel0 = counts[0] >= 2;
+
+      let hoeVoelt = [];
+      let hoeVerwerkt = [];
+      let opent = [];
+      let sluit = [];
+      let nodig = [];
+
+      if (aanwezig2 || aanwezig4) {
+        hoeVoelt.push("je voelt veel, en je binnenwereld is rijk en gevoelig.");
+        hoeVerwerkt.push("je verwerkt ervaringen deels via gevoel en deels via nadenken.");
+        opent.push("echte verbinding, zachtheid en mensen die oprecht geïnteresseerd zijn.");
+        nodig.push("ruimte om je gevoel te laten landen zonder dat je meteen hoeft te ‘functioneren’.");
+      } else {
+        hoeVoelt.push("je voelt vaak eerst via je lichaam of je gedachten, en pas later als duidelijk gevoel.");
+        hoeVerwerkt.push("je verwerkt stap voor stap, via nadenken, structureren en ordenen.");
+        nodig.push("duidelijkheid, uitleg en tijd om te begrijpen wat je voelt.");
+      }
+
+      if (aanwezig5) {
+        hoeVerwerkt.push("woorden helpen je om emoties op te ruimen; praten kan helend voor je zijn.");
+        opent.push("eerlijk en rustig gesprek, zonder oordeel.");
+        sluit.push("situaties waarin je het gevoel hebt dat je niet mag uitspreken wat je ervaart.");
+      } else {
+        sluit.push("druk om te praten als je er nog geen woorden voor hebt.");
+      }
+
+      if (veel0) {
+        hoeVoelt.push("je bent gevoelig voor sfeer, blikken en onuitgesproken dingen.");
+        nodig.push("rust, prikkelarme momenten en tijd alleen om bij jezelf te komen.");
+      }
+
+      if (base === 7 || base === 6) {
+        hoeVerwerkt.push("je verwerkt veel via inzicht: je wilt begrijpen waarom iets zo voelt.");
+      }
+
+      return `
+        <h2>6. Emotionele blauwdruk</h2>
+        <p><strong>Hoe je meestal voelt:</strong> ${hoeVoelt.join(" ")}</p>
+        <p><strong>Hoe je meestal verwerkt:</strong> ${hoeVerwerkt.join(" ")}</p>
+        <p><strong>Wat je opent (emotioneel veilig voelt):</strong> ${opent.join(" ") || "echte aandacht, zachtheid en een rustige sfeer."}</p>
+        <p><strong>Wat je sluit (emotioneel spanning geeft):</strong> ${sluit.join(" ") || "druk, oordeel en chaos zonder duidelijkheid."}</p>
+        <p><strong>Wat je nodig hebt:</strong> ${nodig.join(" ")}</p>
+      `;
+    }
+
+    function describeRelationProfile(counts, base) {
+      const veel1 = counts[1] >= 2;
+      const veel4 = counts[4] >= 2 || counts[4] === 1;
+      const veel8 = counts[8] >= 2 || counts[8] === 1;
+      const veel0 = counts[0] >= 2;
+      const heeft2 = counts[2] > 0;
+      const heeft5 = counts[5] > 0;
+
+      let liefdesstijl = [];
+      let geef = [];
+      let ontvang = [];
+      let veilig = [];
+      let spanning = [];
+      let groei = [];
+
+      if (veel1 || veel8) {
+        liefdesstijl.push("je liefde uit zich in stabiliteit, verantwoordelijkheid en er écht zijn voor de mensen om wie je geeft.");
+        geef.push("je bent betrouwbaar, draagt mee en denkt vooruit.");
+        veilig.push("duidelijke afspraken, voorspelbaarheid en trouw.");
+      }
+      if (veel4 || heeft2) {
+        liefdesstijl.push("je zoekt verbinding op hartniveau; je wil dat het ergens over gáát.");
+        geef.push("je bent zorgzaam, empathisch en bereid om te luisteren.");
+        ontvang.push("je ontvangt liefde het liefst in de vorm van oprechte aandacht en tijd samen.");
+      }
+      if (heeft5) {
+        liefdesstijl.push("je vindt eerlijkheid en communicatie belangrijk in relaties.");
+        geef.push("je bent bereid dingen uit te spreken als het belangrijk is.");
+        spanning.push("spelletjes, onduidelijkheid en niet weten waar je aan toe bent.");
+      } else {
+        groei.push("je mag jezelf vaker uitspreken over wat je nodig hebt in relaties, ook als dat spannend voelt.");
+      }
+
+      if (veel0) {
+        spanning.push("te veel prikkels, drama of emotionele onrust in je omgeving.");
+        veilig.push("mensen die rustig, consistent en veilig aanvoelen.");
+      }
+
+      if (!liefdesstijl.length) {
+        liefdesstijl.push("je benadert relaties rustig en stap voor stap; je vertrouwt liever op daden dan op mooie woorden.");
+      }
+      if (!groei.length) {
+        groei.push("balans vinden tussen zorgen voor de ander en zorgen voor jezelf.");
+      }
+
+      return `
+        <h2>7. Relationele energie & verbinding</h2>
+        <p><strong>Jouw liefdesstijl:</strong> ${liefdesstijl.join(" ")}</p>
+        <p><strong>Hoe je geeft in relaties:</strong> ${geef.join(" ") || "je geeft vooral door er te zijn en mee te denken met de ander."}</p>
+        <p><strong>Hoe je ontvangt:</strong> ${ontvang.join(" ") || "ontvangen mag nog wat meer ruimte innemen; je bent eerder gever dan ontvanger."}</p>
+        <p><strong>Wat je veiligheid geeft in relaties:</strong> ${veilig.join(" ") || "eerlijkheid, respect en mensen die doen wat ze zeggen."}</p>
+        <p><strong>Wat je spanning geeft in relaties:</strong> ${spanning.join(" ") || "onduidelijkheid, wisselende signalen en emotionele druk."}</p>
+        <p><strong>Jouw groei in relaties:</strong> ${groei.join(" ")}</p>
+      `;
+    }
+
+    function describeInnerChild(counts) {
+      const veel8 = counts[8] >= 2 || counts[1] >= 2;
+      const heeft2 = counts[2] > 0 || counts[4] > 0;
+      const veel0 = counts[0] >= 2;
+
+      let voelt = [];
+      let nodig = [];
+      let belofte = [];
+
+      if (veel8) {
+        voelt.push("al vroeg verantwoordelijk, alsof je ‘sterk moest zijn’ of voor anderen moest zorgen.");
+        nodig.push("dat jij nu tegen jezelf zegt dat je niet alles meer alleen hoeft te doen.");
+      }
+      if (heeft2) {
+        voelt.push("gevoelig en verlangend naar echte aandacht en gezien worden.");
+        nodig.push("zachtheid, ruimte voor gevoel en iemand die luistert zonder oordeel.");
+      }
+      if (veel0) {
+        voelt.push("erg open en gevoelig voor sfeer, wat soms overweldigend kon zijn.");
+        nodig.push("rust, voorspelbaarheid en een veilige plek om op te laden.");
+      }
+
+      if (!voelt.length) {
+        voelt.push("serieus, observerend en misschien wat op de achtergrond.");
+        nodig.push("dat je nu erkenning geeft aan jouw tempo, jouw manier van voelen en jouw behoefte aan rust.");
+      }
+
+      belofte.push("Ik zal beter naar je luisteren.");
+      belofte.push("Ik zal vaker kiezen voor rust en zachtheid.");
+      belofte.push("Ik zal niet meer van je eisen dat je alles perfect doet.");
+
+      return `
+        <h2>8. Innerlijk kind (symbolische heling)</h2>
+        <p><strong>Hoe jouw innerlijk kind zich waarschijnlijk heeft gevoeld:</strong> ${voelt.join(" ")}</p>
+        <p><strong>Wat het nu van jou nodig heeft:</strong> ${nodig.join(" ")}</p>
+        <p><strong>Innerlijk-kind belofte:</strong></p>
+        <ul>${belofte.map(b => `<li>${b}</li>`).join("")}</ul>
+      `;
+    }
+
+    function describeConclusion(base) {
+      const meta = chakraMeta[base];
+      return `
+        <h2>9. Samenvatting & richting</h2>
+        <p>Je Chakra Code laat een uniek patroon zien. Je bent geen cijfer en geen label, maar een levend mens met kwaliteiten, emoties en groei. De cijfers helpen je alleen om taal te geven aan wat je diep vanbinnen misschien al aanvoelde.</p>
+        <p><strong>Samengevat:</strong> je kernenergie (${meta ? meta.naam : "je basischakra"}) nodigt je uit om steeds meer in lijn te komen met wie je van nature bent. Jouw weg is geen rechte lijn, maar een beweging van leren, loslaten en terugkeren naar jezelf.</p>
+        <p class="muted">Gebruik dit rapport als spiegel, niet als oordeel. Voel rustig na wat resoneert en wat (nog) niet. Jíj blijft altijd de baas over je eigen leven, keuzes en betekenis.</p>
+      `;
+    }
+
+    function buildReport(data) {
+      const { name, dateDisplay, digits, firstSum, baseChakra, counts, boven, onder } = data;
+      const titleName = name && name.trim() ? name.trim() : "Deze persoon";
+
+      let intro = `
+        <h2>Overzicht</h2>
+        <p><strong>Naam (optioneel):</strong> ${name && name.trim() ? name.trim() : "– niet ingevuld –"}</p>
+        <p><strong>Geboortedatum:</strong> ${dateDisplay}</p>
+        <p><strong>Cijfers van de geboortedatum:</strong> ${digits.join(", ")}</p>
+        <p><strong>Eerste som:</strong> ${firstSum}</p>
+        <p><strong>Basischakra:</strong> ${baseChakra}</p>
+        <p class="muted">${titleName} wordt in dit rapport beschreven op een symbolische, psychologisch-spirituele manier. Niets ligt vast; alles is bedoeld als uitnodiging tot zelfinzicht en groei.</p>
+      `;
+
+      let html = `
+        ${intro}
+        ${describeBaseChakra(baseChakra)}
+        ${describeFirstSum(firstSum, boven, onder)}
+        ${describeDistribution(counts)}
+        ${describeStrengths(counts, baseChakra)}
+        ${describeShadows(counts, baseChakra)}
+        ${describeEmotionalProfile(counts, baseChakra)}
+        ${describeRelationProfile(counts, baseChakra)}
+        ${describeInnerChild(counts)}
+        ${describeConclusion(baseChakra)}
+        <div class="report-footer">
+          Rapport gegenereerd door <strong>nieuwealchemist.nl</strong>
+        </div>
+      `;
+
+      return html;
+    }
+
+    function buildEmailSummary(data) {
+      const { name, dateDisplay, firstSum, baseChakra } = data;
+      const titleName = name && name.trim() ? name.trim() : "Deze persoon";
+
+      return `
+Chakra Code Rapport – Samenvatting
+
+Naam: ${titleName}
+Geboortedatum: ${dateDisplay}
+Eerste som: ${firstSum}
+Basischakra: ${baseChakra}
+
+Dit is een korte samenvatting van het chakra-profiel op basis van de geboortedatum.
+Voor de volledige uitgebreide analyse kun je terugkeren naar de website waar je het rapport hebt aangemaakt.
+
+Deze tekst is symbolisch en bedoeld als uitnodiging tot zelfinzicht en persoonlijke groei.
+
+Rapport gegenereerd door nieuwealchemist.nl
+      `.trim();
+    }
+
+    // --- UI Logica ---
+
+    const btn = document.getElementById("analyzeBtn");
+    const dobInput = document.getElementById("dob");
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const errorEl = document.getElementById("error");
+    const reportEl = document.getElementById("report");
+    const reportActions = document.getElementById("reportActions");
+    const printBtn = document.getElementById("printBtn");
+    const emailBtn = document.getElementById("emailBtn");
+
+    let lastAnalysis = null; // om samenvatting voor e-mail te maken
+
+    btn.addEventListener("click", () => {
+      errorEl.style.display = "none";
+      errorEl.textContent = "";
+      reportEl.style.display = "none";
+      reportEl.innerHTML = "";
+      reportActions.style.display = "none";
+      lastAnalysis = null;
+
+      const isoDate = dobInput.value;
+      if (!isoDate) {
+        errorEl.textContent = "Vul eerst een geldige geboortedatum in.";
+        errorEl.style.display = "block";
+        return;
+      }
+
+      try {
+        const data = analyzeDate(isoDate, nameInput.value);
+        const reportHtml = buildReport(data);
+        reportEl.innerHTML = reportHtml;
+        reportEl.style.display = "block";
+        reportActions.style.display = "flex";
+        lastAnalysis = data;
+      } catch (e) {
+        console.error(e);
+        errorEl.textContent = "Er ging iets mis bij het berekenen. Controleer de datum.";
+        errorEl.style.display = "block";
+      }
+    });
+
+    printBtn.addEventListener("click", () => {
+      if (!reportEl.innerHTML.trim()) return;
+      window.print(); // gebruiker kan "Opslaan als PDF" kiezen
+    });
+
+    emailBtn.addEventListener("click", () => {
+      if (!lastAnalysis) {
+        errorEl.textContent = "Genereer eerst een rapport voordat je een e-mail maakt.";
+        errorEl.style.display = "block";
+        return;
+      }
+      const to = emailInput.value.trim();
+      if (!to) {
+        errorEl.textContent = "Vul eerst een e-mailadres in waar de samenvatting naartoe mag.";
+        errorEl.style.display = "block";
+        return;
+      }
+      errorEl.style.display = "none";
+      errorEl.textContent = "";
+
+      const subject = "Chakra Code Rapport – Samenvatting";
+      const body = buildEmailSummary(lastAnalysis);
+
+      const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
+    });
+  </script>
+</body>
+</html>
